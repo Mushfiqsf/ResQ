@@ -1,0 +1,247 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#0d1019">
+  <title>ResQ Nexus · Command Center</title>
+  <link rel="stylesheet" href="/assets/vendor/leaflet.css">
+  <link rel="stylesheet" href="/assets/icons.css">
+  <link rel="stylesheet" href="/assets/app.css">
+  <link rel="stylesheet" href="/assets/showcase.css">
+  <script src="/assets/vendor/leaflet.js" defer></script>
+  <script src="/assets/demo.js" defer></script>
+  <script src="/assets/dashboard.js" defer></script>
+</head>
+<body>
+  <aside class="sidebar" id="sidebar">
+    <a class="brand" href="/" aria-label="ResQ Nexus overview">
+      <span class="brand-mark"><i class="bi bi-activity" aria-hidden="true"></i></span>
+      <span><strong>ResQ Nexus</strong><small>COMMAND CENTER</small></span>
+    </a>
+    <nav class="nav" aria-label="Main navigation">
+      <div class="nav-label">OPERATIONS</div>
+      <a href="/" data-view="overview" class="current"><i class="bi bi-grid-1x2" aria-hidden="true"></i> Overview</a>
+      <a href="#incidents" data-view="incidents"><i class="bi bi-exclamation-triangle" aria-hidden="true"></i> Incidents <span class="nav-count" id="nav-count" hidden></span></a>
+      <a href="#missions" data-view="missions"><i class="bi bi-airplane" aria-hidden="true"></i> Rescue simulation</a>
+      <div class="nav-label second">PROJECT</div>
+      <a href="#project" data-view="project"><i class="bi bi-layers" aria-hidden="true"></i> Project &amp; Features</a>
+      <a href="#developers" data-view="developers"><i class="bi bi-people" aria-hidden="true"></i> Developers</a>
+      <div class="nav-label second">DEVICES</div>
+      <a href="/relay"><i class="bi bi-phone" aria-hidden="true"></i> Phone relay <i class="bi bi-arrow-up-right push" aria-hidden="true"></i></a>
+      <a href="/setup"><i class="bi bi-gear" aria-hidden="true"></i> Setup guide <i class="bi bi-arrow-up-right push" aria-hidden="true"></i></a>
+      <button class="nav-action" id="watch-rules"><i class="bi bi-compass" aria-hidden="true"></i> Monitoring rules</button>
+    </nav>
+    <div class="sidebar-bottom">
+      <div class="sidebar-status"><span class="status-dot" id="main-dot"></span><div><strong id="connection-name">Connecting</strong><small id="connection-note">Command server</small></div></div>
+      <div class="sidebar-footer"><span>ResQ Nexus <span class="dim">v1.0</span></span><button id="logout" class="icon-button bare" title="Sign out" aria-label="Sign out" hidden><i class="bi bi-box-arrow-right" aria-hidden="true"></i></button></div>
+    </div>
+  </aside>
+
+  <div class="shell">
+    <header class="topbar">
+      <div class="breadcrumbs"><button class="icon-button bare menu" id="menu" aria-controls="sidebar" aria-label="Toggle navigation" aria-expanded="false"><i class="bi bi-list" aria-hidden="true"></i></button><span id="breadcrumb-group">Operations</span><i class="bi bi-chevron-right" aria-hidden="true"></i><strong id="breadcrumb">Overview</strong></div>
+      <div class="top-actions"><span id="mode-tag" class="pill"><span></span> Connecting</span><label class="node-select"><i class="bi bi-cpu" aria-hidden="true"></i><select id="node-select" aria-label="Selected node" disabled><option>Node</option></select><i class="bi bi-chevron-down" aria-hidden="true"></i></label></div>
+    </header>
+    <main>
+      <div class="page-heading section-top" id="section-top" hidden><div><h1 id="page-title"></h1><p id="page-subtitle"></p></div></div>
+      <div id="messages" class="notices" aria-live="polite"></div>
+
+      <section id="overview" aria-labelledby="showcase-title">
+        <div class="overview-hero">
+          <div class="hero-image" aria-hidden="true"></div>
+          <div class="hero-content">
+            <div class="hero-context"><span class="hero-signal"><i class="bi bi-activity" aria-hidden="true"></i></span> EMERGENCY RESPONSE DASHBOARD</div>
+            <h1 id="showcase-title">ResQ <span>Nexus</span></h1>
+            <p>Monitor hazards, track incident locations and coordinate a response across land, air and water.</p>
+            <div class="hero-actions">
+              <button class="button primary" id="scenario-open" hidden><i class="bi bi-play-fill" aria-hidden="true"></i> Simulate incident</button>
+              <a class="button secondary" href="#project">Explore the project <i class="bi bi-arrow-up-right" aria-hidden="true"></i></a>
+            </div>
+          </div>
+          <span class="hero-caption">ESP32 prototype illustration</span>
+        </div>
+        <div class="section-heading overview-heading"><h2>Operations overview</h2><span><i class="bi bi-activity" aria-hidden="true"></i> Simulated telemetry</span></div>
+        <div class="metrics">
+          <article class="panel metric"><div class="metric-heading"><span class="glyph rose"><i class="bi bi-exclamation-triangle" aria-hidden="true"></i></span>Active incidents</div><div class="metric-value" id="m-active">—</div><div class="metric-note" id="m-active-note">Awaiting incident data</div></article>
+          <article class="panel metric"><div class="metric-heading"><span class="glyph violet"><i class="bi bi-speedometer2" aria-hidden="true"></i></span>Vehicle speed</div><div class="metric-value" id="m-speed">—</div><div class="metric-note" id="m-speed-note">Awaiting paired phone</div></article>
+          <article class="panel metric"><div class="metric-heading"><span class="glyph teal"><i class="bi bi-geo-alt" aria-hidden="true"></i></span>Location accuracy</div><div class="metric-value" id="m-location">—</div><div class="metric-note" id="m-location-note">Awaiting a location fix</div></article>
+          <article class="panel metric"><div class="metric-heading"><span class="glyph blue"><i class="bi bi-broadcast" aria-hidden="true"></i></span>Connected paths</div><div class="metric-value" id="m-links">—</div><div class="metric-note" id="m-links-note">Awaiting route data</div></article>
+        </div>
+
+        <div class="primary-grid">
+          <article class="panel map-panel">
+            <div class="panel-head"><div class="panel-title"><i class="bi bi-geo-alt" aria-hidden="true"></i><h2>Location map</h2></div><span class="pill subtle" id="map-source">Unavailable</span></div>
+            <div class="map-wrap">
+              <div id="map" aria-label="Incident location map"></div>
+              <div class="map-legend" id="map-legend"><span><i></i> Incident location</span><span><i></i> Recent route</span></div>
+              <button id="recenter" class="map-control" type="button" aria-label="Recenter on selected location" title="Recenter"><i class="bi bi-crosshair" aria-hidden="true"></i></button>
+              <div id="map-empty" class="map-empty">Location unavailable</div>
+            </div>
+            <div class="map-footer"><span id="map-coords">No coordinates yet</span><span id="map-updated"><i class="bi bi-clock" aria-hidden="true"></i> Awaiting fix</span></div>
+          </article>
+
+          <article class="panel incident-panel">
+            <div class="panel-head"><div class="panel-title"><i class="bi bi-activity" aria-hidden="true"></i><h2>Incident details</h2></div><span class="pill critical" id="incident-state" hidden><span></span> Active</span></div>
+            <div id="incident-body" class="incident-body"><p class="empty">Waiting for incident data.</p></div>
+          </article>
+        </div>
+
+        <div class="secondary-grid">
+          <article class="panel history-panel">
+            <div class="panel-head"><div class="panel-title"><i class="bi bi-clock" aria-hidden="true"></i><h2>Recent incidents</h2></div><a href="#incidents" class="text-link">View all <i class="bi bi-arrow-right" aria-hidden="true"></i></a></div>
+            <div id="recent-events"></div>
+          </article>
+          <article class="panel links-panel">
+            <div class="panel-head"><div class="panel-title"><i class="bi bi-broadcast-pin" aria-hidden="true"></i><h2>Communication paths</h2></div></div>
+            <div id="links" class="link-grid"></div>
+          </article>
+        </div>
+        <div class="secondary-grid tracking-grid">
+          <article class="panel">
+            <div class="panel-head"><div class="panel-title"><i class="bi bi-speedometer2" aria-hidden="true"></i><h2>Speed history</h2></div><span class="small muted">Paired phone · km/h</span></div>
+            <div id="speed-history" class="speed-history"></div>
+          </article>
+          <article class="panel">
+            <div class="panel-head"><div class="panel-title"><i class="bi bi-cpu" aria-hidden="true"></i><h2>Latest sensor readings</h2></div><span id="telemetry-age" class="small muted"></span></div>
+            <div id="telemetry" class="telemetry-grid"></div>
+          </article>
+        </div>
+      </section>
+      <section id="incidents" hidden>
+        <article class="panel">
+          <div class="panel-head"><div class="panel-title"><i class="bi bi-exclamation-triangle" aria-hidden="true"></i><h2>Incident history</h2></div><label class="inline-field">Filter <select id="event-filter"><option value="all">All statuses</option><option value="active">Active</option><option value="ack">Acknowledged</option></select></label></div>
+          <div id="all-events" class="all-events"></div>
+        </article>
+      </section>
+      <section id="missions" hidden>
+        <div class="primary-grid mission-grid">
+          <article class="panel">
+            <div class="panel-head"><div class="panel-title"><i class="bi bi-airplane" aria-hidden="true"></i><h2>Reconnaissance simulation</h2></div><span class="pill subtle">Software only</span></div>
+            <div class="mission-content">
+              <label>Incident<select id="mission-event"></select></label>
+              <p id="mission-description" class="muted">Select an incident with an approximate or phone-derived position.</p>
+              <label class="check"><input type="checkbox" id="approve-mission"> I approve running this route in the simulator.</label>
+              <button id="mission-start" class="button primary"><i class="bi bi-play-fill" aria-hidden="true"></i> Run simulation</button>
+              <div id="mission-stage" class="mission-stage" role="status"></div>
+            </div>
+          </article>
+          <article class="panel mission-map-panel">
+            <div class="panel-head"><div class="panel-title"><i class="bi bi-map" aria-hidden="true"></i><h2>Simulated route</h2></div></div>
+            <div id="mission-map" aria-label="Simulated reconnaissance route"></div>
+          </article>
+        </div>
+      </section>
+      <section id="project" class="showcase-view" aria-labelledby="page-title" hidden>
+        <article class="panel project-intro">
+          <div>
+            <h2>From sensor signal to a response decision</h2>
+            <p>ResQ Nexus is an EEE-212 tabletop safety prototype. One ESP32 combines motion, pressure, temperature, gas and water readings to detect suspected hazards and send an incident to the operator dashboard.</p>
+            <a class="button secondary" href="/setup"><i class="bi bi-terminal" aria-hidden="true"></i> View setup guide <i class="bi bi-arrow-up-right" aria-hidden="true"></i></a>
+          </div>
+          <dl class="project-budget">
+            <div><dt>Prototype budget</dt><dd>BDT 4,000</dd></div>
+            <div class="budget-track" aria-hidden="true"><span></span></div>
+            <div class="budget-split"><div><dt>Parts &amp; delivery</dt><dd>BDT 3,764</dd></div><div><dt>Reserve</dt><dd>BDT 236</dd></div></div>
+          </dl>
+        </article>
+
+        <div class="section-heading"><h2>How it works</h2></div>
+        <div class="workflow-grid">
+          <article class="panel workflow-card"><span class="glyph violet"><i class="bi bi-cpu" aria-hidden="true"></i></span><h3>Sense</h3><p>MPU6050, BMP280, DS18B20, MQ-2 and two water probes feed one ESP32.</p></article>
+          <article class="panel workflow-card"><span class="glyph pink"><i class="bi bi-lightning-charge" aria-hidden="true"></i></span><h3>Detect &amp; log</h3><p>Profile rules check for hazards. The node assigns an incident ID, sounds the local alert and records it in LittleFS.</p></article>
+          <article class="panel workflow-card"><span class="glyph teal"><i class="bi bi-broadcast" aria-hidden="true"></i></span><h3>Report</h3><p>Wi-Fi and a consenting phone’s Bluetooth relay send the signed event. The SIM800L can text a designated test contact over 2G.</p></article>
+          <article class="panel workflow-card"><span class="glyph blue"><i class="bi bi-compass" aria-hidden="true"></i></span><h3>Review</h3><p>See the map, sensor readings and event history. Acknowledge the incident and approve a virtual rescue route.</p></article>
+        </div>
+
+        <div class="section-heading"><h2>Choose an operating profile</h2></div>
+        <article class="panel profiles">
+          <div class="profile-tabs" role="tablist" aria-label="Operating profiles">
+            <button type="button" id="profile-land" role="tab" aria-controls="profile-details" aria-selected="true" data-profile="LAND"><i class="bi bi-car-front" aria-hidden="true"></i> Land</button>
+            <button type="button" id="profile-air" role="tab" aria-controls="profile-details" aria-selected="false" tabindex="-1" data-profile="AIR"><i class="bi bi-airplane" aria-hidden="true"></i> Air</button>
+            <button type="button" id="profile-water" role="tab" aria-controls="profile-details" aria-selected="false" tabindex="-1" data-profile="WATER"><i class="bi bi-water" aria-hidden="true"></i> Water</button>
+          </div>
+          <div class="profile-details" id="profile-details" role="tabpanel" aria-labelledby="profile-land" tabindex="0">
+            <div><h3 id="profile-title">Road incident &amp; rollover</h3><p id="profile-copy">Detect a sudden impact, sustained tilt or possible fire indicators. Review the motion and phone location around the event.</p><p class="profile-sensors" id="profile-sensors">Signals · acceleration, tilt, heat and gas</p></div>
+            <button class="button primary" id="profile-try" type="button"><i class="bi bi-play-fill" aria-hidden="true"></i> Try Land scenario</button>
+          </div>
+        </article>
+
+        <div class="section-heading"><h2>Project features</h2></div>
+        <div class="features-grid">
+          <article class="panel feature-card"><i class="bi bi-geo-alt" aria-hidden="true"></i><div><h3>Phone-assisted location</h3><p>A paired phone can report speed and course. A nearby phone provides an approximate sighting. The dashboard shows the source, age and accuracy.</p></div></article>
+          <article class="panel feature-card"><i class="bi bi-layers" aria-hidden="true"></i><div><h3>Offline recovery</h3><p>The ESP32 and phone can queue reports. When a connection returns, reports with the same incident ID become one dashboard entry.</p></div></article>
+          <article class="panel feature-card"><i class="bi bi-shield-check" aria-hidden="true"></i><div><h3>Local controls and test SMS</h3><p>SOS sends an alert and Cancel silences the buzzer. SMS uses a powered SIM800L, available 2G service and a private test number.</p></div></article>
+          <article class="panel feature-card"><i class="bi bi-airplane" aria-hidden="true"></i><div><h3>Virtual rescue route</h3><p>An operator can approve a simulated takeoff, incident-area scan and return. The route runs in the browser.</p></div></article>
+        </div>
+        <div class="scope-note"><i class="bi bi-info-circle" aria-hidden="true"></i><p>The BDT 4,000 revision uses bench power. A second ESP32, LoRa and battery backup are planned for a later build.</p></div>
+      </section>
+
+      <section id="developers" class="showcase-view" aria-labelledby="page-title" hidden>
+        <article class="panel team-intro">
+          <div><h2>ResQ Nexus project team</h2><p>Electrical Technology Sessional · EEE-212<br>Level II · Semester I</p></div>
+          <div class="team-intro-symbol" aria-hidden="true"><i class="bi bi-people" aria-hidden="true"></i></div>
+        </article>
+
+        <div class="team-grid">
+          <article class="panel student-card student-violet">
+            <div class="student-avatar" aria-hidden="true">MF</div>
+            <h3>S M Mushfiq Shahriar Fahim</h3>
+            <dl><div><dt>Student ID</dt><dd>2402025</dd></div><div><dt>Registration no.</dt><dd>12857</dd></div></dl>
+          </article>
+          <article class="panel student-card student-aqua">
+            <div class="student-avatar" aria-hidden="true">JF</div>
+            <h3>Jannatul Ferdousi</h3>
+            <dl><div><dt>Student ID</dt><dd>2402026</dd></div><div><dt>Registration no.</dt><dd>12858</dd></div></dl>
+          </article>
+          <article class="panel student-card student-blue">
+            <div class="student-avatar" aria-hidden="true">AC</div>
+            <h3>Md. Ashraful Hoque Chowdhury</h3>
+            <dl><div><dt>Student ID</dt><dd>2402041</dd></div><div><dt>Registration no.</dt><dd>12873</dd></div></dl>
+          </article>
+          <article class="panel student-card student-rose">
+            <div class="student-avatar" aria-hidden="true">JH</div>
+            <h3>Md. Jakir Hosan</h3>
+            <dl><div><dt>Student ID</dt><dd>2402042</dd></div><div><dt>Registration no.</dt><dd>12874</dd></div></dl>
+          </article>
+        </div>
+
+        <article class="panel supervisor">
+          <span class="glyph violet"><i class="bi bi-mortarboard" aria-hidden="true"></i></span>
+          <div><div class="supervisor-label">Submitted to</div><h3>Ashique E Elahi Sadi</h3><p>Lecturer, Department of Electrical and Electronics Engineering<br>Faculty of Computer Science and Engineering</p></div>
+        </article>
+      </section>
+    </main>
+  </div>
+
+  <dialog id="scenario-dialog" aria-labelledby="scenario-title">
+    <div class="dialog-title"><div><h2 id="scenario-title">Simulate an incident</h2><p>Create a sample event in the dashboard.</p></div><button class="icon-button close" data-close="scenario-dialog" aria-label="Close"><i class="bi bi-x-lg" aria-hidden="true"></i></button></div>
+    <div id="scenario-list" class="scenario-options">
+      <button data-scenario="LAND"><span class="glyph violet"><i class="bi bi-car-front" aria-hidden="true"></i></span><span><strong>Land</strong><small>Impact and water ingress</small></span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      <button data-scenario="AIR"><span class="glyph blue"><i class="bi bi-airplane" aria-hidden="true"></i></span><span><strong>Air</strong><small>Descent and impact</small></span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      <button data-scenario="WATER"><span class="glyph teal"><i class="bi bi-water" aria-hidden="true"></i></span><span><strong>Water</strong><small>Flooding and rollover</small></span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      <button data-scenario="FIRE"><span class="glyph pink"><i class="bi bi-thermometer-half" aria-hidden="true"></i></span><span><strong>Heat &amp; gas</strong><small>Possible fire indicators</small></span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      <button data-scenario="SOS"><span class="glyph rose"><i class="bi bi-exclamation-triangle" aria-hidden="true"></i></span><span><strong>Manual SOS</strong><small>Emergency button activation</small></span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+    </div>
+  </dialog>
+  <dialog id="rules-dialog" aria-labelledby="rules-title">
+    <form id="rules-form">
+      <div class="dialog-title"><div><h2 id="rules-title">Monitoring rules</h2><p>Rules use the paired phone location and speed.</p></div><button type="button" class="icon-button close" data-close="rules-dialog" aria-label="Close"><i class="bi bi-x-lg" aria-hidden="true"></i></button></div>
+      <label>Speed limit (km/h)<input id="speed-limit" type="number" min="5" max="200" required></label>
+      <label class="check"><input id="fence-enabled" type="checkbox"> Enable geofence</label>
+      <div class="field-row" id="fence-fields" hidden><label>Latitude<input id="fence-lat" type="number" step="any" min="-90" max="90"></label><label>Longitude<input id="fence-lon" type="number" step="any" min="-180" max="180"></label><label>Radius (m)<input id="fence-radius" type="number" min="10" max="10000"></label></div>
+      <p id="rules-error" class="error" role="alert"></p>
+      <button class="button primary" type="submit">Save rules</button>
+    </form>
+  </dialog>
+  <dialog id="login-dialog" aria-labelledby="login-title">
+    <form id="login-form">
+      <div class="dialog-title"><div><h2 id="login-title">Operator sign-in</h2><p>Use the password from your server configuration.</p></div></div>
+      <label>Operator password<input id="operator-password" type="password" autocomplete="current-password" required></label>
+      <p id="login-error" class="error" role="alert"></p>
+      <button class="button primary" type="submit">Sign in</button>
+    </form>
+  </dialog>
+  <div id="toast" class="toast" role="status" hidden></div>
+</body>
+</html>
